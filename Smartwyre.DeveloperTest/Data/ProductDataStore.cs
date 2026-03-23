@@ -1,12 +1,40 @@
-﻿using Smartwyre.DeveloperTest.Types;
+using Smartwyre.DeveloperTest.Types;
 
 namespace Smartwyre.DeveloperTest.Data;
 
-public class ProductDataStore
+public class ProductDataStore : IProductDataStore
 {
-    public Product GetProduct(string productIdentifier)
+    public Product? GetProduct(string productIdentifier)
     {
-        // Access database to retrieve account, code removed for brevity 
-        return new Product();
+        // Stub: datos de ejemplo alineados con RebateDataStore para `dotnet run`.
+        if (string.Equals(productIdentifier, "product-1", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Product
+            {
+                Identifier = productIdentifier,
+                Price = 100m,
+                SupportedIncentives = SupportedIncentiveType.FixedRateRebate,
+            };
+        }
+
+        if (string.Equals(productIdentifier, "product-cash", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Product
+            {
+                Identifier = productIdentifier,
+                SupportedIncentives = SupportedIncentiveType.FixedCashAmount,
+            };
+        }
+
+        if (string.Equals(productIdentifier, "product-uom", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Product
+            {
+                Identifier = productIdentifier,
+                SupportedIncentives = SupportedIncentiveType.AmountPerUom,
+            };
+        }
+
+        return null;
     }
 }
