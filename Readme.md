@@ -44,3 +44,37 @@ You are free to use any frameworks/NuGet packages that you see fit. You should p
 Feel free to use code comments to describe your changes. You are also welcome to update this readme with any important details for us to consider.
 
 Once you have completed the exercise either ensure your repository is available publicly or contact the hiring manager to set up a private share.
+
+---
+
+## Implementation notes (this fork)
+
+- **SOLID / extensibility**: Each `IncentiveType` is handled by an `IIncentiveCalculator` implementation. New types = new class + register it in `IncentiveCalculatorRegistry` (e.g. where the Runner builds the calculator array).
+- **DIP / testing**: `RebateService` depends on `IRebateDataStore`, `IProductDataStore`, and the registry; stores are mocked in tests (Moq).
+- **Runner**: `Smartwyre.DeveloperTest.Runner` — args: `rebateId productId volume`, or run with no args for interactive prompts.
+- **Result**: `CalculateRebateResult` includes `RebateAmount` when `Success` is true (for CLI output and tests).
+- **SDK**: Projects target **.NET 10** (`net10.0`). Install [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) or run `winget install Microsoft.DotNet.SDK.10`. If you use the [install script](https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script) into `%USERPROFILE%\.dotnet`, put that folder **before** `C:\Program Files\dotnet` on your `PATH` (or invoke `%USERPROFILE%\.dotnet\dotnet.exe` directly) so the CLI picks SDK 10.
+
+### Stub stores and demo IDs (why some values are hardcoded)
+
+The exercise template ships with **`RebateDataStore`** and **`ProductDataStore`** as stubs (no real database). The brief asks you to **run the service from the Runner** with CLI args or prompts. If those stubs return only empty defaults, **every real request fails validation** (e.g. zero price, no supported incentive flags), so the console would *always* print a failure even though the refactor is correct.
+
+To satisfy “run from the console” in a way that is **easy to verify by eye**, this submission adds a **small, explicit set of demo identifiers** inside the stub implementations. They are **not** business rules: they are **sample rows** the same way “code removed for brevity” implied placeholder data. In production you would replace the stubs with real persistence; the **domain logic** lives in `RebateService` and the incentive calculators, which stay free of those string literals.
+
+**Why document this here (README only):** reviewers and future you should see **one place** that explains what those literals are for, so it does not look like hidden magic or production config. **Unit tests** do not depend on these IDs—they use mocks and controlled objects (`RebateServiceTests`, `IncentiveCalculatorTests`).
+
+**Demo pairs** (case-insensitive ids):
+
+| Rebate id    | Product id   | Volume | Outcome (illustrative) |
+|-------------|--------------|--------|-------------------------|
+| `rebate-1`  | `product-1`  | `10`   | Fixed rate: 100 × 0.1 × 10 = **100** |
+| `rebate-cash` | `product-cash` | any positive volume | Fixed cash: **25** |
+| `rebate-uom` | `product-uom` | `10` | Amount per UOM: 3 × 10 = **30** |
+
+Example:
+
+```bash
+dotnet run --project Smartwyre.DeveloperTest.Runner -- rebate-1 product-1 10
+```
+
+Any other id returns no rebate/product from the stubs (lookup “not found”), and the service reports failure—as expected for unknown data.
